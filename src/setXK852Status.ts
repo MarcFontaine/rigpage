@@ -5,8 +5,12 @@ import { rig } from './state.svelte';
 
 export function setReturnMsg(msg: string)
 {
+  rig.returnMsg2 = rig.returnMsg;
   rig.returnMsg = msg;
-  //ignore T message
+  if (msg == '\n T  ') {
+    rig.cm_error = false;
+    rig.cm_code = null;
+  }
   if (msg != '\n T  ') {
     parseXK852Status(msg);
   }

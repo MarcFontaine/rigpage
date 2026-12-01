@@ -34,11 +34,14 @@ export const gui = $state(
 
 export const rig = $state(
   { returnMsg: "no Message"
+  , returnMsg2: "no Message"
   , time: Date.now ()
   , frequency: 1500000
   , bfo: 0
   , power: null as (Type.XK852Power | null)
   , mode: null as (Type.XK852Mode | null)
+  , cm_error: false
+  , cm_code: null as (number | null)
   , keepRadioOn: false
   , keepTxOn: false
   });

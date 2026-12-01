@@ -14,5 +14,6 @@ const formatter = new Intl.DateTimeFormat('en-US',{
 
 <div>
   <span><button onclick={syncRig}>Sync RigStatus</button></span>
-  <pre>{rig.returnMsg}</pre>
+  <pre>last: {rig.returnMsg}</pre>
+  <pre>prev: {rig.returnMsg2}</pre>
 </div>

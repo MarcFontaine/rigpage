@@ -70,7 +70,10 @@ export function sendRateLimitedCmd(c:CmdType) {
   }
 }
 
-export function syncRig() { sendCmd(toCmd('*O1')); }
+export function syncRig() {
+  sendCmd(toCmd('*O1'));
+  sendCmd(toCmd('*O2'));
+}
 
 var syncRigDeamonId:number = 0
 
