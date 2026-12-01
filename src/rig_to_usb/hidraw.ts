@@ -98,7 +98,7 @@ function handleHidInput(event: HIDInputReportEvent) {
   const report = deserializeHIDReport(bytes);
   if (report.ok()) {
     const msg_string = (new TextDecoder("utf-8")).decode(
-      report.value.cat_rx_msg!.subarray(1, -1)
+      report.value.cat_rx_msg
     );
     pushLog(
       { src: 'rig_to_usb:cat_rx_msg'

@@ -97,14 +97,12 @@ class LineBreakTransformer {
   constructor() {
     this.container = '';
   }
-//TODO: handle multiline outputs from TX852
   transform(chunk:string, controller:any) {
     this.container += chunk;
     const lines = this.container.split('\r');
     this.container = lines.pop() || '';
-    if (lines.length >0) {
-       controller.enqueue(lines.join(''));
-    }
+    //    lines.forEach( l => controller.enqueue(l));
+    lines.forEach( l => controller.enqueue(l + '\r'));
   }
 
   flush(controller:any) {
