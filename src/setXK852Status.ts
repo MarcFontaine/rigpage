@@ -5,27 +5,27 @@ import { rig } from './state.svelte';
 
 export function setReturnMsg(msg: string)
 {
+  // TODO:
+  // X1 und X0 messages!
   rig.returnMsg2 = rig.returnMsg;
   rig.returnMsg = msg;
-  if (msg == '\n T  ') {
+  if (msg == '\n T  \r') {
     rig.cm_error = false;
     rig.cm_code = null;
   }
-  if (msg != '\n T  ') {
+  if (msg != '\n T  \r') {
     parseXK852Status(msg);
   }
 }
 
 function parseXK852Status(str: string) {
-  const pattern:RegExp = /\*F(\d{7})K(.{2})I(.)B(...)J(.)G(.)N(.)V(.)Z(.)H(.)S(.)/g;
-  const matches: RegExpStringIterator<RegExpExecArray> = str.matchAll(pattern);
-  const arr = Array.from(matches);
-  if (arr && arr[0]) {
-    const m=arr[0];
+  const pattern : RegExp = new RegExp("^\n\\*F(\\d{7})K(.{2})I(.)B(...)J(.)G(.)N(.)V(.)Z(.)H(.)S(.)\r$");
+  const matches : RegExpMatchArray | null = str.match(pattern);
+  if (matches) {
     rig.time = Date.now ();
-    rig.frequency = parseFrequency(m[1]);
-    rig.mode = parseMode(m[3]);
-    rig.power = parsePower(m[11]);
+    rig.frequency = parseFrequency(matches[1]);
+    rig.mode = parseMode(matches[3]);
+    rig.power = parsePower(matches[11]);
   }
 }
 
