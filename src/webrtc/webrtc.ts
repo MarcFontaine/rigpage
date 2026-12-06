@@ -1,10 +1,13 @@
 import * as State from '../state.svelte';
+import {type CmdType} from '../state.svelte';
 import {webRTCClient} from '../state.svelte';
 import GstWebRTCAPI from 'gstwebrtc-api';
 import type {Peer} from 'gstwebrtc-api/types/gstwebrtc-api.js';
 import ConsumerSession from 'gstwebrtc-api/types/consumer-session.js';
 import {type GstWebRTCConfig} from 'gstwebrtc-api/types/config.js';
 import { ConfigVar } from '../config/ConfigVar.svelte';
+import { CMD, toCBOR } from '../rig_to_usb/cmd';
+import {setGuiMode, GuiMode} from '../gui';
 
 export const metaName = new ConfigVar(
     { default: 'XK852RigControl-1234567'
@@ -174,63 +177,46 @@ export function initWebRTC() : GstWebRTCAPI {
   const api: GstWebRTCAPI = new GstWebRTCAPI(getConfig());
   return api;
 };
-/*
-function init_data_channel(session:ConsumerSession) {
-  session.addEventListener('peerConnectionCreated', (event: Event) => {
-  console.log("peerConnectionCreated");
-  const customEvent = event as CustomEvent;
-  const peerConnection: RTCPeerConnection = customEvent.detail.peerConnection;
-  peerConnection.addEventListener('datachannel', (event: RTCDataChannelEvent) => {
-    const dataChannel = event.channel;
-
-    if (dataChannel.label === 'meinEigenerKanal') {
-      dataChannel.addEventListener('open', () => {
-        console.log("Datenkanal ist bereit!");
-      });
-
-      dataChannel.addEventListener('message', (messageEvent: MessageEvent) => {
-        const daten: string = messageEvent.data;
-        console.log("Eigene Nachricht empfangen:", daten);
-      });
-
-      dataChannel.addEventListener('close', () => {
-        console.log("Datenkanal geschlossen.");
-      });
-    }
-  });
-});
-}
- */
 
 function handleIncomingDataChannel(dataChannel: RTCDataChannel) {
-  console.log(`Datenkanal erkannt! Label: ${dataChannel.label}`);
-  dataChannel.send("test ts to rust");
-  dataChannel.send("test ts to rust");
-  dataChannel.send("test ts to rust");
-
   dataChannel.addEventListener('open', () => {
-    console.log("Kanal ist OFFEN. Bereit zum Senden!");
+    channel = dataChannel;
+    console.log(`Data Channel open : ${dataChannel.label}`);
   });
   dataChannel.addEventListener('message', (messageEvent: MessageEvent) => {
+    console.log(`Data Channel: ${dataChannel.label} : message:`, messageEvent.data);
     if (typeof messageEvent.data === 'string') {
-      console.log(`Nachricht erhalten:`, messageEvent.data);
+      console.log(`StringMessage:`, messageEvent.data);
     }
   });
   dataChannel.addEventListener('close', () => {
-        console.log("Kanal geschlossen.");
+    channel = null;
+    console.log(`Data Channel closed : ${dataChannel.label}`);
   });
 }
 
-/*
-function sendMessageToGStreamer(payload: string) {
-  // Sicherheitscheck: Ist der Kanal initialisiert und offen?
-  if (activeDataChannel && activeDataChannel.readyState === 'open') {
-    // Nachricht übermitteln (kann String, ArrayBuffer oder JSON sein)
-    activeDataChannel.send(payload);
-    console.log("Nachricht gesendet:", payload);
-  } else {
-    console.warn("Senden fehlgeschlagen: Datenkanal ist nicht offen oder nicht bereit.",
-                 activeDataChannel?.readyState);
+var channel: null | RTCDataChannel = null;
+
+export function cmdToWebRTC(data: Uint8Array): boolean {
+  if (!channel || channel.readyState !== 'open') {
+    console.warn('Cannot send binary: Channel is not open.');
+    return false;
   }
+  channel.send(data);
+  return true;
 }
-*/
+
+export function initCmdChannel() {
+  State.setSendCmdCallback(send_cat);
+  setGuiMode(GuiMode.Connected);
+}
+
+
+function send_cat(cmd: CmdType) {
+  const bytes = toCBOR(
+    {
+      cmd: CMD.SendCat,
+      bytes: cmd.xk852serialNative
+    })
+  cmdToWebRTC(bytes);
+};

@@ -139,6 +139,11 @@ export const rig_to_usb_enable = new ConfigVar(
     , path: [ 'cat', 'rig_to_usb' ]
     });
 
+export const webrtc_channel_enable = new ConfigVar(
+    { default: false
+    , path: [ 'cat', 'webrtc_channel' ]
+    });
+
 export const webserial_enable = new ConfigVar(
     { default: false
     , path: [ 'cat', 'webserial' ]

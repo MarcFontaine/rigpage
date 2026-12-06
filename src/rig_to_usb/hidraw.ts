@@ -113,6 +113,13 @@ function handleHidInput(event: HIDInputReportEvent) {
   }
 };
 
+function keepOnHandler() {
+  if (rig.keepRadioOn) {
+    sendReport(prebuild_cmds.radio_on_10s);
+  }
+  keepOnTask = setTimeout(keepOnHandler, 2000);
+}
+
 function send_cat(cmd: CmdType) {
   sendCmd(
     {
@@ -120,13 +127,6 @@ function send_cat(cmd: CmdType) {
       bytes: cmd.xk852serialNative
     })
 };
-
-function keepOnHandler() {
-  if (rig.keepRadioOn) {
-    sendReport(prebuild_cmds.radio_on_10s);
-  }
-  keepOnTask = setTimeout(keepOnHandler, 2000);
-}
 
 export function sendCmd(cmd: Cmd):Boolean {
   return sendReport(toCBOR(cmd))
