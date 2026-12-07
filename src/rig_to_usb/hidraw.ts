@@ -94,7 +94,11 @@ export async function connectRigToUsb() {
 
 function handleHidInput(event: HIDInputReportEvent) {
   const { data, device:_d, reportId:_r } = event;
-  const bytes = new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
+  processHIDbytes( new Uint8Array(data.buffer, data.byteOffset, data.byteLength));
+};
+
+export function processHIDbytes(bytes: Uint8Array)
+{
   const report = deserializeHIDReport(bytes);
   if (report.ok()) {
     const msg_string = (new TextDecoder("utf-8")).decode(

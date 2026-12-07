@@ -8,6 +8,7 @@ import {type GstWebRTCConfig} from 'gstwebrtc-api/types/config.js';
 import { ConfigVar } from '../config/ConfigVar.svelte';
 import { CMD, toCBOR } from '../rig_to_usb/cmd';
 import {setGuiMode, GuiMode} from '../gui';
+import {processHIDbytes} from '../rig_to_usb/hidraw';
 
 export const metaName = new ConfigVar(
     { default: 'XK852RigControl-1234567'
@@ -179,15 +180,17 @@ export function initWebRTC() : GstWebRTCAPI {
 };
 
 function handleIncomingDataChannel(dataChannel: RTCDataChannel) {
+  dataChannel.binaryType = "arraybuffer";
   dataChannel.addEventListener('open', () => {
     channel = dataChannel;
     console.log(`Data Channel open : ${dataChannel.label}`);
   });
   dataChannel.addEventListener('message', (messageEvent: MessageEvent) => {
-    console.log(`Data Channel: ${dataChannel.label} : message:`, messageEvent.data);
-    if (typeof messageEvent.data === 'string') {
-      console.log(`StringMessage:`, messageEvent.data);
-    }
+    let bytes: Uint8Array;
+    if (messageEvent.data instanceof ArrayBuffer) {
+      bytes = new Uint8Array(messageEvent.data);
+      if (State.webrtc_channel_enable.value) processHIDbytes(bytes);
+    };
   });
   dataChannel.addEventListener('close', () => {
     channel = null;
