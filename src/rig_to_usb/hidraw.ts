@@ -119,7 +119,7 @@ export function processHIDbytes(bytes: Uint8Array)
 
 function keepOnHandler() {
   if (rig.keepRadioOn) {
-    sendReport(prebuild_cmds.radio_on_10s);
+    sendReport(prebuild_cmds.radio_keep_on_10s);
   }
   keepOnTask = setTimeout(keepOnHandler, 2000);
 }

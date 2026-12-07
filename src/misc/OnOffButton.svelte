@@ -7,7 +7,6 @@ import { sendReport } from '../rig_to_usb/hidraw';
 </script>
 
 {#if showOnOffButton.value}
-{#if rig.keepRadioOn}
 <div>
   <button
     onclick={() => {
@@ -18,7 +17,6 @@ import { sendReport } from '../rig_to_usb/hidraw';
     Turn the Radio Off
   </button>
 </div>
-{:else}
 <div>
   <button
     onclick={() => {
@@ -29,5 +27,4 @@ import { sendReport } from '../rig_to_usb/hidraw';
     Turn the Radio On
   </button>
 </div>
-{/if}
 {/if}

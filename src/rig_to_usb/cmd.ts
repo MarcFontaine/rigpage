@@ -9,6 +9,7 @@ export const CMD = {
   LED: 'LED',
   LEDBlink: 'LEDBlink',
   RadioOn: 'RadioOn',
+  RadioKeepOn: 'RadioKeepOn',
   RadioOff: 'RadioOff',
   TxOn: 'TxOn',
   TxOff: 'TxOff',
@@ -33,6 +34,7 @@ const tags = {
   MorseSend:      11,
   MorseAppend:    12,
   SendCat:        13,
+  RadioKeepOn:    14,
 } as const;
 
 export type Cmd = {
@@ -73,6 +75,9 @@ export function toCBOR(cmd:Cmd):Uint8Array {
     case 'RadioOn':
       oneNumber(cmd.timeout_ms);
       break;
+    case 'RadioKeepOn':
+      oneNumber(cmd.timeout_ms);
+      break;
     case 'TxOn':
       oneNumber(cmd.timeout_ms);
       break;
@@ -105,6 +110,7 @@ export const prebuild_cmds = {
   led_off: toCBOR({cmd: CMD.LED, value: false}),
   led_blink_1s: toCBOR({cmd: CMD.LEDBlink, interval: 1000}),
   radio_on_10s: toCBOR({cmd: CMD.RadioOn, timeout_ms: 10000}),
+  radio_keep_on_10s: toCBOR({cmd: CMD.RadioKeepOn, timeout_ms: 10000}),
   radio_off: toCBOR({cmd: CMD.RadioOff}),
   tx_on_4s:  toCBOR({cmd: CMD.TxOn, timeout_ms: 4000}),
   tx_off: toCBOR({cmd: CMD.TxOff}),
